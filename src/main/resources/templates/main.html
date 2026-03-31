@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная — ПодборОбуви</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container">
+    <div class="hero-section">
+        <h1 class="hero-title">Добро пожаловать, <span th:text="${userName}">Пользователь</span>!</h1>
+        <p class="hero-subtitle">Система интеллектуального подбора обуви поможет вам найти идеальную пару</p>
+        <div class="hero-actions">
+            <a th:href="@{/catalog}" class="btn btn-primary">Перейти в каталог</a>
+            <a th:href="@{/recommendations}" class="btn btn-secondary">Мои рекомендации</a>
+        </div>
+    </div>
+
+    <div th:if="${!recommendations.isEmpty()}" class="mt-3">
+        <h2 class="section-title">Рекомендации для вас</h2>
+        <div class="horizontal-cards">
+            <a th:each="shoe : ${recommendations}" th:href="@{/catalog/{id}(id=${shoe.id})}" class="card card-link horizontal-card">
+                <img th:src="${shoe.imageUrl}" th:alt="${shoe.name}" class="card-img"
+                     onerror="this.onerror=null; this.src='/images/shoe-default.svg'">
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${shoe.name}">Название</h3>
+                    <p class="card-text" th:text="${shoe.brand.name}">Бренд</p>
+                    <p class="price" th:text="${#numbers.formatDecimal(shoe.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">0 ₽</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${!latestShoes.isEmpty()}" class="mt-3">
+        <h2 class="section-title">Новинки каталога</h2>
+        <div class="horizontal-cards">
+            <a th:each="shoe : ${latestShoes}" th:href="@{/catalog/{id}(id=${shoe.id})}" class="card card-link horizontal-card">
+                <img th:src="${shoe.imageUrl}" th:alt="${shoe.name}" class="card-img"
+                     onerror="this.onerror=null; this.src='/images/shoe-default.svg'">
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${shoe.name}">Название</h3>
+                    <p class="card-text" th:text="${shoe.brand.name}">Бренд</p>
+                    <p class="price" th:text="${#numbers.formatDecimal(shoe.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">0 ₽</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

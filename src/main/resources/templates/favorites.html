@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Избранное — ПодборОбуви</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container">
+    <h1 class="page-title">Избранное</h1>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div th:if="${favorites.isEmpty()}" class="text-center mt-3">
+        <p>У вас пока нет избранных товаров.</p>
+        <a th:href="@{/catalog}" class="btn btn-primary mt-2">Перейти в каталог</a>
+    </div>
+
+    <div class="grid grid-4" th:unless="${favorites.isEmpty()}">
+        <div th:each="fav : ${favorites}" class="card">
+            <a th:href="@{/catalog/{id}(id=${fav.shoe.id})}">
+                <img th:src="${fav.shoe.imageUrl}" th:alt="${fav.shoe.name}" class="card-img"
+                     onerror="this.onerror=null; this.src='/images/shoe-default.svg'">
+            </a>
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a th:href="@{/catalog/{id}(id=${fav.shoe.id})}" th:text="${fav.shoe.name}">Название</a>
+                </h3>
+                <p class="card-text" th:text="${fav.shoe.brand.name}">Бренд</p>
+                <p class="price" th:text="${#numbers.formatDecimal(fav.shoe.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">0 ₽</p>
+                <form th:action="@{/favorites/remove/{id}(id=${fav.shoe.id})}" method="post" class="mt-1">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

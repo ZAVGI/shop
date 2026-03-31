@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${shoe.name} + ' — ПодборОбуви'">Товар</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container">
+    <a th:href="@{/catalog}" class="btn btn-secondary mb-2">&larr; Назад в каталог</a>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="shoe-detail">
+        <div class="shoe-detail-img">
+            <img th:src="${shoe.imageUrl}" th:alt="${shoe.name}" class="detail-img"
+                 onerror="this.onerror=null; this.src='/images/shoe-default.svg'">
+        </div>
+        <div class="shoe-detail-info">
+            <h1 class="page-title" th:text="${shoe.name}">Название</h1>
+            <p class="shoe-brand" th:text="${shoe.brand.name}">Бренд</p>
+
+            <div th:if="${averageRating != null}" class="rating-summary mb-1">
+                <span class="stars-display" th:text="${'★'.repeat(averageRating.intValue()) + '☆'.repeat(5 - averageRating.intValue())}"></span>
+                <span th:text="${averageRating + ' (' + ratingsCount + ' отзывов)'}"></span>
+            </div>
+
+            <p class="price" th:text="${#numbers.formatDecimal(shoe.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">0 ₽</p>
+
+            <table class="detail-table">
+                <tr><td>Категория</td><td th:text="${shoe.category.name}">—</td></tr>
+                <tr>
+                    <td>Пол</td>
+                    <td th:text="${shoe.gender.name() == 'MALE' ? 'Мужской' : (shoe.gender.name() == 'FEMALE' ? 'Женский' : 'Унисекс')}">—</td>
+                </tr>
+                <tr><td>Материал</td><td th:text="${shoe.material ?: '—'}">—</td></tr>
+                <tr><td>Цвет</td><td th:text="${shoe.color ?: '—'}">—</td></tr>
+                <tr><td>Сезон</td><td th:text="${shoe.season ?: '—'}">—</td></tr>
+                <tr><td>Размеры</td><td th:text="${shoe.sizes ?: '—'}">—</td></tr>
+            </table>
+
+            <div class="shoe-actions mt-2">
+                <form th:if="${!isFavorite}" th:action="@{/favorites/add/{id}(id=${shoe.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-primary">&#9829; В избранное</button>
+                </form>
+                <form th:if="${isFavorite}" th:action="@{/favorites/remove/{id}(id=${shoe.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-secondary">&#9829; Убрать из избранного</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${shoe.description}" class="mt-3">
+        <h2>Описание</h2>
+        <p th:text="${shoe.description}"></p>
+    </div>
+
+    <!-- Оценка -->
+    <div class="mt-3">
+        <h2>Оценить обувь</h2>
+        <div th:if="${hasRated}">
+            <p class="card-text">Вы уже оценили эту обувь.</p>
+        </div>
+        <div th:unless="${hasRated}">
+            <form th:action="@{/catalog/{id}/rate(id=${shoe.id})}" method="post" class="rating-form">
+                <div class="form-group">
+                    <label>Оценка</label>
+                    <div class="star-rating" id="starRating">
+                        <input type="hidden" name="stars" id="starsInput" value="5">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star active" data-value="5">★</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="comment">Комментарий (необязательно)</label>
+                    <textarea id="comment" name="comment" class="form-control" rows="3"
+                              maxlength="500" placeholder="Поделитесь впечатлениями..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Отправить оценку</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Отзывы -->
+    <div th:if="${!ratings.isEmpty()}" class="mt-3">
+        <h2>Отзывы</h2>
+        <div th:each="rating : ${ratings}" class="review-card">
+            <div class="review-header">
+                <strong th:text="${rating.user.name + ' ' + rating.user.surname}">Имя</strong>
+                <span class="stars-display" th:text="${'★'.repeat(rating.stars) + '☆'.repeat(5 - rating.stars)}"></span>
+                <span class="review-date" th:text="${#temporals.format(rating.createdAt, 'dd.MM.yyyy')}"></span>
+            </div>
+            <p th:if="${rating.comment}" th:text="${rating.comment}" class="review-text"></p>
+        </div>
+    </div>
+
+    <!-- Похожая обувь -->
+    <div th:if="${similarShoes != null and !similarShoes.isEmpty()}" class="mt-3">
+        <h2>Похожая обувь</h2>
+        <div class="grid grid-4">
+            <a th:each="sim : ${similarShoes}" th:href="@{/catalog/{id}(id=${sim.id})}" class="card card-link">
+                <img th:src="${sim.imageUrl}" th:alt="${sim.name}" class="card-img"
+                     onerror="this.onerror=null; this.src='/images/shoe-default.svg'">
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${sim.name}">Название</h3>
+                    <p class="card-text" th:text="${sim.brand.name}">Бренд</p>
+                    <p class="price" th:text="${#numbers.formatDecimal(sim.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">0 ₽</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

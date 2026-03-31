@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История просмотров — ПодборОбуви</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container">
+    <h1 class="page-title">История просмотров</h1>
+
+    <div th:if="${history.isEmpty()}" class="text-center mt-3">
+        <p>Вы ещё не просматривали товары.</p>
+        <a th:href="@{/catalog}" class="btn btn-primary mt-2">Перейти в каталог</a>
+    </div>
+
+    <div class="grid grid-4" th:unless="${history.isEmpty()}">
+        <a th:each="view : ${history}" th:href="@{/catalog/{id}(id=${view.shoe.id})}" class="card card-link">
+            <img th:src="${view.shoe.imageUrl}" th:alt="${view.shoe.name}" class="card-img"
+                 onerror="this.onerror=null; this.src='/images/shoe-default.svg'">
+            <div class="card-body">
+                <h3 class="card-title" th:text="${view.shoe.name}">Название</h3>
+                <p class="card-text" th:text="${view.shoe.brand.name}">Бренд</p>
+                <p class="price" th:text="${#numbers.formatDecimal(view.shoe.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">0 ₽</p>
+                <p class="card-text" th:text="'Просмотрено: ' + ${#temporals.format(view.viewedAt, 'dd.MM.yyyy HH:mm')}"></p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль — ПодборОбуви</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container">
+    <h1 class="page-title">Личный кабинет</h1>
+
+    <div class="profile-card">
+        <table class="detail-table">
+            <tr><td>Имя</td><td th:text="${user.name}">—</td></tr>
+            <tr><td>Фамилия</td><td th:text="${user.surname}">—</td></tr>
+            <tr><td>Email</td><td th:text="${user.email}">—</td></tr>
+            <tr><td>Роль</td><td th:text="${user.role.name() == 'ADMIN' ? 'Администратор' : 'Пользователь'}">—</td></tr>
+            <tr><td>Дата регистрации</td><td th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy HH:mm')}">—</td></tr>
+        </table>
+    </div>
+
+    <div class="profile-links mt-3">
+        <a th:href="@{/favorites}" class="btn btn-primary">Избранное</a>
+        <a th:href="@{/history}" class="btn btn-secondary">История просмотров</a>
+        <a th:href="@{/recommendations}" class="btn btn-primary">Рекомендации</a>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${shoe.id != null ? 'Редактирование' : 'Добавление'} + ' обуви — Админ'">Форма обуви</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div class="admin-form-shell">
+        <div class="admin-form-toolbar">
+            <div>
+                <h1 class="page-title" th:text="${shoe.id != null ? 'Редактирование обуви' : 'Добавление обуви'}">Форма</h1>
+                <p class="card-text">Заполните основные параметры модели, характеристики и описание.</p>
+            </div>
+            <a th:href="@{/admin/shoes}" class="btn btn-secondary">&larr; Назад к списку</a>
+        </div>
+
+        <form th:action="${shoe.id != null ? '/admin/shoes/edit/' + shoe.id : '/admin/shoes/create'}"
+              th:object="${shoe}" method="post" class="admin-form-card">
+            <div class="admin-form-grid">
+                <section class="admin-form-section">
+                    <h2 class="admin-form-section-title">Основная информация</h2>
+
+                    <div class="form-group">
+                        <label for="name">Название</label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control" required>
+                        <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Категория</label>
+                        <select id="category" th:field="*{category.id}" class="form-control">
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="brand">Бренд</label>
+                        <select id="brand" th:field="*{brand.id}" class="form-control">
+                            <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Цена (₽)</label>
+                        <input type="number" id="price" th:field="*{price}" class="form-control" min="1" step="0.01" required>
+                        <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}" class="field-error"></span>
+                    </div>
+                </section>
+
+                <section class="admin-form-section">
+                    <h2 class="admin-form-section-title">Характеристики</h2>
+
+                    <div class="form-group">
+                        <label for="gender">Пол</label>
+                        <select id="gender" th:field="*{gender}" class="form-control">
+                            <option value="MALE">Мужской</option>
+                            <option value="FEMALE">Женский</option>
+                            <option value="UNISEX">Унисекс</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="material">Материал</label>
+                        <input type="text" id="material" th:field="*{material}" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color">Цвет</label>
+                        <input type="text" id="color" th:field="*{color}" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="season">Сезон</label>
+                        <select id="season" th:field="*{season}" class="form-control">
+                            <option value="Лето">Лето</option>
+                            <option value="Зима">Зима</option>
+                            <option value="Демисезон">Демисезон</option>
+                            <option value="Всесезон">Всесезон</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sizes">Размеры (через запятую)</label>
+                        <input type="text" id="sizes" th:field="*{sizes}" class="form-control" placeholder="36,37,38,39,40">
+                    </div>
+                </section>
+
+                <section class="admin-form-section admin-form-section--full">
+                    <h2 class="admin-form-section-title">Изображение и описание</h2>
+
+                    <div class="form-group">
+                        <label for="imageUrl">URL изображения</label>
+                        <input type="text" id="imageUrl" th:field="*{imageUrl}" class="form-control"
+                               placeholder="/images/shoe-default.png или https://...">
+                        <p class="admin-form-hint">Если поле пустое или ссылка недоступна, будет показано изображение по умолчанию.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Описание</label>
+                        <textarea id="description" th:field="*{description}" class="form-control" rows="5"
+                                  placeholder="Кратко опишите модель, материалы, преимущества и сценарии использования"></textarea>
+                    </div>
+                </section>
+
+                <div class="admin-form-actions">
+                    <a th:href="@{/admin/shoes}" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 — Доступ запрещён</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container text-center">
+    <h1 class="error-code">403</h1>
+    <h2 class="page-title">Доступ запрещён</h2>
+    <p th:text="${message ?: 'У вас нет прав для доступа к этой странице'}"></p>
+    <a th:href="@{/main}" class="btn btn-primary mt-2">На главную</a>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

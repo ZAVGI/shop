@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дашборд — Админ</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <h1 class="page-title">Панель администратора</h1>
+
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-value" th:text="${totalShoes}">0</div>
+            <div class="stat-label">Моделей обуви</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${totalUsers}">0</div>
+            <div class="stat-label">Пользователей</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${totalRatings}">0</div>
+            <div class="stat-label">Оценок</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${averageRating != null ? averageRating : '—'}">—</div>
+            <div class="stat-label">Средняя оценка</div>
+        </div>
+    </div>
+
+    <div class="dashboard-actions mt-3">
+        <a th:href="@{/admin/shoes}" class="btn btn-primary">Управление обувью</a>
+        <a th:href="@{/admin/users}" class="btn btn-primary">Управление пользователями</a>
+    </div>
+
+    <div th:if="${!topRatedShoes.isEmpty()}" class="mt-3">
+        <h2>Топ оценённых</h2>
+        <div class="grid grid-4">
+            <a th:each="shoe : ${topRatedShoes}" th:href="@{/catalog/{id}(id=${shoe.id})}" class="card card-link">
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${shoe.name}">Название</h3>
+                    <p class="card-text" th:text="${shoe.brand.name}">Бренд</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${!mostViewedShoes.isEmpty()}" class="mt-3">
+        <h2>Самые просматриваемые</h2>
+        <div class="grid grid-4">
+            <a th:each="shoe : ${mostViewedShoes}" th:href="@{/catalog/{id}(id=${shoe.id})}" class="card card-link">
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${shoe.name}">Название</h3>
+                    <p class="card-text" th:text="${shoe.brand.name}">Бренд</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

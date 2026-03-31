@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Footer</title>
+</head>
+<body>
+<footer th:fragment="footer" class="footer">
+    <div class="footer-container">
+        <p>&copy; 2026 ПодборОбуви — Интеллектуальный подбор обуви</p>
+        <div class="footer-links">
+            <a th:href="@{/catalog}">Каталог</a>
+            <a th:href="@{/recommendations}">Рекомендации</a>
+            <a th:href="@{/profile}">Профиль</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

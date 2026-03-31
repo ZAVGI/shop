@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог — ПодборОбуви</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="container">
+    <h1 class="page-title">Каталог обуви</h1>
+
+    <!-- Фильтры -->
+    <form th:action="@{/catalog}" method="get" class="filters">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="categoryId">Категория</label>
+                <select id="categoryId" name="categoryId" class="form-control">
+                    <option value="">Все категории</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.name}"
+                            th:selected="${cat.id == selectedCategoryId}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="brandId">Бренд</label>
+                <select id="brandId" name="brandId" class="form-control">
+                    <option value="">Все бренды</option>
+                    <option th:each="brand : ${brands}"
+                            th:value="${brand.id}"
+                            th:text="${brand.name}"
+                            th:selected="${brand.id == selectedBrandId}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="gender">Пол</label>
+                <select id="gender" name="gender" class="form-control">
+                    <option value="">Любой</option>
+                    <option value="MALE" th:selected="${selectedGender != null and selectedGender.name() == 'MALE'}">Мужской</option>
+                    <option value="FEMALE" th:selected="${selectedGender != null and selectedGender.name() == 'FEMALE'}">Женский</option>
+                    <option value="UNISEX" th:selected="${selectedGender != null and selectedGender.name() == 'UNISEX'}">Унисекс</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="season">Сезон</label>
+                <select id="season" name="season" class="form-control">
+                    <option value="">Все сезоны</option>
+                    <option value="Лето" th:selected="${selectedSeason == 'Лето'}">Лето</option>
+                    <option value="Зима" th:selected="${selectedSeason == 'Зима'}">Зима</option>
+                    <option value="Демисезон" th:selected="${selectedSeason == 'Демисезон'}">Демисезон</option>
+                    <option value="Всесезон" th:selected="${selectedSeason == 'Всесезон'}">Всесезон</option>
+                </select>
+            </div>
+
+            <div class="filter-group filter-actions">
+                <button type="submit" class="btn btn-primary">Применить</button>
+                <a th:href="@{/catalog}" class="btn btn-secondary">Сбросить</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Результаты -->
+    <p class="mb-2" th:text="'Найдено: ' + ${shoes.size()} + ' товаров'"></p>
+
+    <div th:if="${shoes.isEmpty()}" class="text-center mt-3">
+        <p>По заданным фильтрам ничего не найдено.</p>
+    </div>
+
+    <div class="grid grid-4" th:unless="${shoes.isEmpty()}">
+        <a th:each="shoe : ${shoes}" th:href="@{/catalog/{id}(id=${shoe.id})}" class="card card-link">
+            <img th:src="${shoe.imageUrl}" th:alt="${shoe.name}" class="card-img"
+                 onerror="this.onerror=null; this.src='/images/shoe-default.png'">
+            <div class="card-body">
+                <h3 class="card-title" th:text="${shoe.name}">Название</h3>
+                <p class="card-text" th:text="${shoe.brand.name}">Бренд</p>
+                <p class="price" th:text="${#numbers.formatDecimal(shoe.price, 0, 'COMMA', 0, 'POINT')} + ' ₽'">0 ₽</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

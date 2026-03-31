@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление пользователями — Админ</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <h1 class="page-title">Управление пользователями</h1>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <table class="admin-table">
+        <thead>
+        <tr>
+            <th>ID</th><th>Имя</th><th>Фамилия</th><th>Email</th><th>Роль</th><th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id}"></td>
+            <td th:text="${u.name}"></td>
+            <td th:text="${u.surname}"></td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${u.role.name() == 'ADMIN' ? 'Администратор' : 'Пользователь'}"></td>
+            <td>
+                <a th:href="@{/admin/users/edit/{id}(id=${u.id})}" class="btn btn-secondary">Изменить</a>
+                <form th:action="@{/admin/users/delete/{id}(id=${u.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

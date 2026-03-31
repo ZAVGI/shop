@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование пользователя — Админ</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <h1 class="page-title">Редактирование пользователя</h1>
+    <a th:href="@{/admin/users}" class="btn btn-secondary mb-2">&larr; Назад</a>
+
+    <div class="auth-form" style="max-width:400px">
+        <p><strong>Имя:</strong> <span th:text="${user.name + ' ' + user.surname}"></span></p>
+        <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+
+        <form th:action="@{/admin/users/edit/{id}(id=${user.id})}" method="post" class="mt-2">
+            <div class="form-group">
+                <label for="role">Роль</label>
+                <select id="role" name="role" class="form-control">
+                    <option th:each="r : ${roles}" th:value="${r}"
+                            th:text="${r.name() == 'ADMIN' ? 'Администратор' : 'Пользователь'}"
+                            th:selected="${r == user.role}"></option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Сохранить</button>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
